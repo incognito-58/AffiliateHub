@@ -1,0 +1,404 @@
+:root {
+    --primary: #087e55;
+    --primary-dark: #056341;
+    --dark: #14251f;
+    --muted: #718078;
+    --background: #f7faf8;
+    --white: #ffffff;
+    --border: #e6eee9;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: var(--background);
+    color: var(--dark);
+    line-height: 1.6;
+}
+
+a {
+    text-decoration: none;
+    color: inherit;
+}
+
+.navbar {
+    min-height: 82px;
+    padding: 0 7%;
+    background: var(--white);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+}
+
+.brand {
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -1.3px;
+}
+
+.brand span {
+    color: var(--primary);
+}
+
+.nav-links {
+    display: flex;
+    gap: 32px;
+}
+
+.nav-links a {
+    font-size: 14px;
+    color: #526158;
+    transition: color 0.2s ease;
+}
+
+.nav-links a:hover {
+    color: var(--primary);
+}
+
+.nav-button,
+.primary-button {
+    background: var(--primary);
+    color: white;
+    padding: 13px 22px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.nav-button:hover,
+.primary-button:hover {
+    background: var(--primary-dark);
+    transform: translateY(-2px);
+}
+
+.hero {
+    min-height: 560px;
+    padding: 85px 9%;
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    align-items: center;
+    gap: 60px;
+    background:
+        radial-gradient(circle at 85% 20%, #dcefe4 0, transparent 35%),
+        linear-gradient(135deg, #f8fbf9, #edf6f0);
+}
+
+.eyebrow {
+    color: var(--primary);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+.hero h1 {
+    margin: 20px 0;
+    font-size: clamp(40px, 5vw, 65px);
+    line-height: 1.12;
+    letter-spacing: -3px;
+    font-weight: 800;
+}
+
+.hero h1 span {
+    color: var(--primary);
+}
+
+.hero-content > p {
+    color: var(--muted);
+    max-width: 520px;
+    font-size: 16px;
+}
+
+.hero-actions {
+    display: flex;
+    gap: 15px;
+    margin-top: 30px;
+    flex-wrap: wrap;
+}
+
+.secondary-button {
+    border: 1px solid #cddbd1;
+    background: white;
+    padding: 12px 21px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.hero-trust {
+    display: flex;
+    gap: 25px;
+    margin-top: 35px;
+    flex-wrap: wrap;
+    color: #64746a;
+    font-size: 12px;
+}
+
+.hero-visual {
+    position: relative;
+    min-height: 350px;
+    display: grid;
+    place-items: center;
+}
+
+.visual-card-main {
+    width: 100%;
+    max-width: 410px;
+    min-height: 310px;
+    border-radius: 22px;
+    padding: 40px;
+    background: linear-gradient(145deg, #087e55, #103b2c);
+    color: white;
+    box-shadow: 0 25px 60px #087e5530;
+}
+
+.visual-icon {
+    font-size: 45px;
+}
+
+.visual-label {
+    display: block;
+    margin-top: 30px;
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: #c5e9d7;
+}
+
+.visual-card-main h2 {
+    font-size: 38px;
+    line-height: 1.15;
+    margin: 12px 0;
+}
+
+.visual-card-main p {
+    color: #d0eadc;
+    font-size: 13px;
+}
+
+.floating-card {
+    position: absolute;
+    bottom: 5px;
+    right: -10px;
+    padding: 15px 20px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 10px 30px #00000012;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.floating-card span {
+    color: var(--primary);
+    margin-right: 8px;
+}
+
+.section {
+    padding: 85px 9%;
+}
+
+.section-heading {
+    margin-bottom: 35px;
+}
+
+.section-heading h2,
+.about h2 {
+    font-size: 34px;
+    letter-spacing: -1px;
+    margin: 8px 0;
+}
+
+.section-heading p,
+.about p {
+    color: var(--muted);
+}
+
+.category-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+}
+
+.category-card {
+    padding: 30px 22px;
+    border: 1px solid var(--border);
+    background: white;
+    border-radius: 13px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.category-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 30px #0000000b;
+}
+
+.category-icon {
+    display: inline-grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background: #eaf5ee;
+    color: var(--primary);
+    font-size: 25px;
+    margin-bottom: 18px;
+}
+
+.category-card h3 {
+    font-size: 17px;
+}
+
+.category-card p {
+    color: var(--muted);
+    font-size: 12px;
+    margin-top: 5px;
+}
+
+.featured {
+    background: white;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 55px 20px;
+    background: var(--background);
+    border: 1px dashed #cbdcd0;
+    border-radius: 14px;
+}
+
+.empty-icon {
+    color: var(--primary);
+    font-size: 38px;
+}
+
+.empty-state h3 {
+    margin: 10px 0;
+}
+
+.empty-state p {
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.about {
+    text-align: center;
+    max-width: 850px;
+    margin: auto;
+}
+
+.about p {
+    max-width: 600px;
+    margin: 15px auto 0;
+}
+
+.footer {
+    background: #14251f;
+    color: white;
+    padding: 45px 9%;
+    text-align: center;
+}
+
+.footer .brand span {
+    color: #56c99a;
+}
+
+.footer p {
+    color: #b5c6bc;
+    font-size: 13px;
+    margin: 10px 0 20px;
+}
+
+.footer small {
+    color: #8ea397;
+}
+
+@media (max-width: 900px) {
+    .navbar {
+        padding: 20px 5%;
+        flex-wrap: wrap;
+        gap: 15px;
+    }
+
+    .nav-links {
+        gap: 15px;
+        order: 3;
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    .hero {
+        padding: 65px 6%;
+        grid-template-columns: 1fr;
+    }
+
+    .hero-visual {
+        max-width: 500px;
+        width: 100%;
+        margin: auto;
+    }
+
+    .category-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .section {
+        padding: 65px 6%;
+    }
+}
+
+@media (max-width: 480px) {
+    .navbar {
+        padding: 15px 5%;
+    }
+
+    .brand {
+        font-size: 22px;
+    }
+
+    .nav-button {
+        padding: 10px 12px;
+        font-size: 11px;
+    }
+
+    .hero h1 {
+        font-size: 42px;
+        letter-spacing: -2px;
+    }
+
+    .hero-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .hero-actions a {
+        text-align: center;
+    }
+
+    .category-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .section-heading h2,
+    .about h2 {
+        font-size: 28px;
+    }
+
+    .visual-card-main {
+        min-height: 280px;
+        padding: 30px;
+    }
+
+    .floating-card {
+        right: 0;
+        font-size: 10px;
+    }
+}

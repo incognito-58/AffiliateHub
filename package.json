@@ -1,0 +1,26 @@
+{
+    "name": "affiliatehub",
+    "version": "1.0.0",
+    "description": "An international product discovery and comparison platform.",
+    "main": "src/app.js",
+    "scripts": {
+        "start": "node src/app.js",
+        "dev": "nodemon src/app.js",
+        "test": "node --test"
+    },
+    "keywords": [
+        "affiliate-marketing",
+        "product-discovery",
+        "product-comparison"
+    ],
+    "author": "",
+    "license": "ISC",
+    "type": "commonjs",
+    "dependencies": {
+        "ejs": "^7.0.2",
+        "express": "^5.3.0"
+    },
+    "devDependencies": {
+        "nodemon": "^3.1.15"
+    }
+}
