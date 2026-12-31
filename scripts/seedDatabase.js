@@ -1,5 +1,3 @@
-const db = require("../src/config/database");
-
 const products = [
     {
         name: "Apple iPhone 15",
@@ -91,75 +89,85 @@ const products = [
     }
 ];
 
-const insertCategory = db.prepare(`
-    INSERT INTO categories (name, slug)
-    VALUES (?, ?)
-    ON CONFLICT(name) DO NOTHING
-`);
+function seedDatabase(db) {
+    const insertCategory = db.prepare(`
+        INSERT INTO categories (name, slug)
+        VALUES (?, ?)
+        ON CONFLICT(name) DO NOTHING
+    `);
 
-const getCategory = db.prepare(`
-    SELECT id FROM categories WHERE name = ?
-`);
+    const getCategory = db.prepare(`
+        SELECT id FROM categories WHERE name = ?
+    `);
 
-const insertProduct = db.prepare(`
-    INSERT INTO products (
-        category_id,
-        name,
-        slug,
-        description,
-        image_url,
-        demo_price,
-        demo_currency,
-        rating,
-        features_json,
-        is_demo
-    )
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1)
-    ON CONFLICT(slug) DO UPDATE SET
-        category_id = excluded.category_id,
-        name = excluded.name,
-        description = excluded.description,
-        image_url = excluded.image_url,
-        demo_price = excluded.demo_price,
-        demo_currency = excluded.demo_currency,
-        rating = excluded.rating,
-        features_json = excluded.features_json,
-        is_demo = 1,
-        updated_at = CURRENT_TIMESTAMP
-`);
+    const insertProduct = db.prepare(`
+        INSERT INTO products (
+            category_id,
+            name,
+            slug,
+            description,
+            image_url,
+            demo_price,
+            demo_currency,
+            rating,
+            features_json,
+            is_demo
+        )
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1)
+        ON CONFLICT(slug) DO UPDATE SET
+            category_id = excluded.category_id,
+            name = excluded.name,
+            description = excluded.description,
+            image_url = excluded.image_url,
+            demo_price = excluded.demo_price,
+            demo_currency = excluded.demo_currency,
+            rating = excluded.rating,
+            features_json = excluded.features_json,
+            is_demo = 1,
+            updated_at = CURRENT_TIMESTAMP
+    `);
 
-try {
     db.exec("BEGIN IMMEDIATE");
 
-    for (const product of products) {
-        const categorySlug = product.category
-            .toLowerCase()
-            .replace(/&/g, "and")
-            .replace(/[^a-z0-9]+/g, "-")
-            .replace(/^-|-$/g, "");
+    try {
+        for (const product of products) {
+            const categorySlug = product.category
+                .toLowerCase()
+                .replace(/&/g, "and")
+                .replace(/[^a-z0-9]+/g, "-")
+                .replace(/^-|-$/g, "");
 
-        insertCategory.run(product.category, categorySlug);
+            insertCategory.run(product.category, categorySlug);
 
-        const category = getCategory.get(product.category);
+            const category = getCategory.get(product.category);
 
-        if (!category) {
-            throw new Error(`Could not create category: ${product.category}`);
+            if (!category) {
+                throw new Error(`Could not create category: ${product.category}`);
+            }
+
+            insertProduct.run(
+                category.id,
+                product.name,
+                product.slug,
+                product.description,
+                product.image,
+                product.price,
+                product.currency,
+                product.rating,
+                JSON.stringify(product.features)
+            );
         }
 
-        insertProduct.run(
-            category.id,
-            product.name,
-            product.slug,
-            product.description,
-            product.image,
-            product.price,
-            product.currency,
-            product.rating,
-            JSON.stringify(product.features)
-        );
-    }
+        db.exec("COMMIT");
+    } catch (error) {
+        try {
+            db.exec("ROLLBACK");
+        } catch {
+            // Preserve the original error.
+        }
 
-    db.exec("COMMIT");
+        throw error;
+    }
 
     const productCount = db.prepare(
         "SELECT COUNT(*) AS total FROM products"
@@ -169,29 +177,23 @@ try {
         "SELECT COUNT(*) AS total FROM categories"
     ).get();
 
-    const merchantCount = db.prepare(
-        "SELECT COUNT(*) AS total FROM merchants"
-    ).get();
-
-    const offerCount = db.prepare(
-        "SELECT COUNT(*) AS total FROM merchant_offers"
-    ).get();
-
-    console.log("\nAffiliateHub database seeded successfully.");
-    console.log(`Products: ${productCount.total}`);
-    console.log(`Categories: ${categoryCount.total}`);
-    console.log(`Merchants: ${merchantCount.total}`);
-    console.log(`Merchant offers: ${offerCount.total}`);
-    console.log("\nSample product prices are demonstration data.");
-} catch (error) {
-    try {
-        db.exec("ROLLBACK");
-    } catch {
-        // No active transaction remains.
-    }
-
-    console.error("Database seeding failed:", error.message);
-    process.exitCode = 1;
-} finally {
-    db.close();
+    console.log("AffiliateHub demonstration catalogue initialized.");
+    console.log(`Products in database: ${productCount.total}`);
+    console.log(`Categories in database: ${categoryCount.total}`);
 }
+
+if (require.main === module) {
+    const db = require("../src/config/database");
+
+    try {
+        seedDatabase(db);
+        console.log("Standalone database seeding completed.");
+    } catch (error) {
+        console.error("Database seeding failed:", error.message);
+        process.exitCode = 1;
+    } finally {
+        db.close();
+    }
+}
+
+module.exports = { seedDatabase };

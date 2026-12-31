@@ -1,8 +1,21 @@
+require("dotenv").config();
+
 const express = require("express");
 const path = require("path");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+
+// Initialize the database and demonstration catalogue.
+const db = require("./config/database");
+const { seedDatabase } = require("../scripts/seedDatabase");
+
+try {
+    seedDatabase(db);
+} catch (error) {
+    console.error("Application database initialization failed:", error);
+    process.exit(1);
+}
 
 const productRoutes = require("./routes/productRoutes");
 
@@ -44,12 +57,12 @@ app.use((req, res) => {
 });
 
 // Start server.
-app.listen(PORT, () => {
+app.listen(PORT, "0.0.0.0", () => {
     console.log("--------------------------------------");
     console.log("       AFFILIATEHUB SERVER");
     console.log("--------------------------------------");
-    console.log(`Server running at http://localhost:${PORT}`);
-    console.log(`Products: http://localhost:${PORT}/products`);
-    console.log(`Health: http://localhost:${PORT}/health`);
+    console.log(`Server running on port ${PORT}`);
+    console.log(`Products: /products`);
+    console.log(`Health: /health`);
     console.log("--------------------------------------");
 });
