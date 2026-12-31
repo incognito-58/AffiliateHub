@@ -4,18 +4,20 @@ const path = require("path");
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-// Configure EJS as our template engine.
+const productRoutes = require("./routes/productRoutes");
+
+// Configure EJS.
 app.set("view engine", "ejs");
 app.set("views", path.join(__dirname, "views"));
 
-// Serve CSS, JavaScript and images.
+// Serve public assets.
 app.use(express.static(path.join(__dirname, "../public")));
 
-// Parse incoming form and JSON data.
+// Parse incoming data.
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 
-// Homepage route.
+// Homepage.
 app.get("/", (req, res) => {
     res.render("index", {
         pageTitle: "AffiliateHub | Discover Smarter",
@@ -23,7 +25,10 @@ app.get("/", (req, res) => {
     });
 });
 
-// Health-check route.
+// Product catalogue.
+app.use("/products", productRoutes);
+
+// Health check.
 app.get("/health", (req, res) => {
     res.json({
         status: "success",
@@ -31,17 +36,20 @@ app.get("/health", (req, res) => {
     });
 });
 
-// Handle unknown pages.
+// 404 handler.
 app.use((req, res) => {
-    res.status(404).send("404 - Page not found");
+    res.status(404).render("404", {
+        pageTitle: "Page Not Found | AffiliateHub"
+    });
 });
 
-// Start the server.
+// Start server.
 app.listen(PORT, () => {
     console.log("--------------------------------------");
     console.log("       AFFILIATEHUB SERVER");
     console.log("--------------------------------------");
     console.log(`Server running at http://localhost:${PORT}`);
-    console.log(`Health check: http://localhost:${PORT}/health`);
+    console.log(`Products: http://localhost:${PORT}/products`);
+    console.log(`Health: http://localhost:${PORT}/health`);
     console.log("--------------------------------------");
 });

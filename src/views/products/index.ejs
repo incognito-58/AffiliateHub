@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Discover and explore products across technology, fashion, home and beauty categories.">
+
+    <title><%= pageTitle %></title>
+
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+<header class="navbar">
+    <a href="/" class="brand">Affiliate<span>Hub</span>.</a>
+
+    <nav class="nav-links">
+        <a href="/">Home</a>
+        <a href="/products">Products</a>
+        <a href="/#categories">Categories</a>
+        <a href="/#about">About</a>
+    </nav>
+
+    <a href="/products" class="nav-button">Explore Products</a>
+</header>
+
+<main class="catalogue-page">
+
+    <section class="catalogue-hero">
+        <span class="eyebrow">DISCOVER SOMETHING BETTER</span>
+        <h1>Explore our <span>products.</span></h1>
+        <p>Discover products across different categories and find options that match your needs.</p>
+    </section>
+
+    <section class="catalogue-content">
+
+        <div class="catalogue-heading">
+            <div>
+                <span class="eyebrow">PRODUCT DISCOVERY</span>
+                <h2>Browse products</h2>
+                <p><%= products.length %> products found</p>
+            </div>
+        </div>
+
+        <form action="/products" method="GET" class="catalogue-filters">
+
+            <div class="search-field">
+                <label for="search">Search products</label>
+                <input
+                    type="search"
+                    id="search"
+                    name="search"
+                    value="<%= search %>"
+                    placeholder="Search products, categories..."
+                >
+            </div>
+
+            <div class="category-field">
+                <label for="category">Category</label>
+                <select id="category" name="category">
+                    <option value="">All categories</option>
+
+                    <% categories.forEach(category => { %>
+                        <option
+                            value="<%= category %>"
+                            <%= selectedCategory === category ? "selected" : "" %>
+                        >
+                            <%= category %>
+                        </option>
+                    <% }) %>
+                </select>
+            </div>
+
+            <button type="submit" class="filter-button">Apply filters</button>
+
+            <a href="/products" class="clear-filters">Clear</a>
+
+        </form>
+
+        <% if (products.length > 0) { %>
+
+            <div class="product-grid">
+
+                <% products.forEach(product => { %>
+
+                    <article class="product-card">
+
+                        <a href="/products/<%= product.slug %>" class="product-image-link">
+                            <img
+                                src="<%= product.image %>"
+                                alt="<%= product.name %>"
+                                class="product-image"
+                                loading="lazy"
+                            >
+                            <span class="product-category"><%= product.category %></span>
+                        </a>
+
+                        <div class="product-card-content">
+
+                            <div class="product-rating">
+                                <span>★</span>
+                                <%= product.rating %>
+                            </div>
+
+                            <h3>
+                                <a href="/products/<%= product.slug %>">
+                                    <%= product.name %>
+                                </a>
+                            </h3>
+
+                            <p><%= product.description %></p>
+
+                            <div class="product-card-bottom">
+                                <div class="product-price">
+                                    $<%= product.price.toFixed(2) %>
+                                    <small>USD</small>
+                                </div>
+
+                                <a
+                                    href="/products/<%= product.slug %>"
+                                    class="view-product-button"
+                                >
+                                    View details →
+                                </a>
+                            </div>
+
+                        </div>
+
+                    </article>
+
+                <% }) %>
+
+            </div>
+
+        <% } else { %>
+
+            <div class="catalogue-empty">
+                <div class="empty-icon">⌕</div>
+                <h3>No products found</h3>
+                <p>Try a different search term or choose another category.</p>
+                <a href="/products" class="primary-button">View all products</a>
+            </div>
+
+        <% } %>
+
+    </section>
+
+</main>
+
+<footer class="footer">
+    <a href="/" class="brand">Affiliate<span>Hub</span>.</a>
+    <p>Discover smarter. Compare better. Buy with confidence.</p>
+    <small>© <%= currentYear %> AffiliateHub. All rights reserved.</small>
+</footer>
+
+</body>
+</html>

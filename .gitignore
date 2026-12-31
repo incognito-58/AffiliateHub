@@ -17,3 +17,4 @@ database/*.db-wal
 # Editor and operating system files
 .vscode/
 .idea/
+backups/

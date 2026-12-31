@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="description" content="<%= product.description %>">
+
+    <title><%= pageTitle %></title>
+
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+<header class="navbar">
+    <a href="/" class="brand">Affiliate<span>Hub</span>.</a>
+
+    <nav class="nav-links">
+        <a href="/">Home</a>
+        <a href="/products">Products</a>
+        <a href="/#categories">Categories</a>
+        <a href="/#about">About</a>
+    </nav>
+
+    <a href="/products" class="nav-button">Explore Products</a>
+</header>
+
+<main class="product-detail-page">
+
+    <div class="breadcrumb">
+        <a href="/">Home</a>
+        <span>/</span>
+        <a href="/products">Products</a>
+        <span>/</span>
+        <span><%= product.name %></span>
+    </div>
+
+    <section class="product-detail">
+
+        <div class="product-detail-image">
+            <img src="<%= product.image %>" alt="<%= product.name %>">
+        </div>
+
+        <div class="product-detail-content">
+
+            <span class="product-detail-category"><%= product.category %></span>
+
+            <h1><%= product.name %></h1>
+
+            <div class="detail-rating">
+                <span>★</span> <%= product.rating %> / 5
+            </div>
+
+            <div class="detail-price">
+                $<%= product.price.toFixed(2) %>
+                <small>USD</small>
+            </div>
+
+            <p class="detail-description"><%= product.description %></p>
+
+            <h3>Product highlights</h3>
+
+            <ul class="feature-list">
+                <% product.features.forEach(feature => { %>
+                    <li><span>✓</span> <%= feature %></li>
+                <% }) %>
+            </ul>
+
+            <div class="affiliate-notice">
+                <strong>Product discovery information</strong>
+                <p>This is a demonstration listing. Merchant availability and affiliate purchase links have not yet been connected.</p>
+            </div>
+
+            <a href="/products" class="secondary-button detail-back-button">
+                ← Back to products
+            </a>
+
+        </div>
+
+    </section>
+
+    <% if (relatedProducts.length > 0) { %>
+
+        <section class="related-products">
+
+            <div class="section-heading">
+                <span class="eyebrow">KEEP DISCOVERING</span>
+                <h2>Related products</h2>
+            </div>
+
+            <div class="product-grid">
+
+                <% relatedProducts.forEach(item => { %>
+
+                    <article class="product-card">
+
+                        <a href="/products/<%= item.slug %>">
+                            <img
+                                src="<%= item.image %>"
+                                alt="<%= item.name %>"
+                                class="product-image"
+                                loading="lazy"
+                            >
+                        </a>
+
+                        <div class="product-card-content">
+                            <span class="product-detail-category"><%= item.category %></span>
+                            <h3>
+                                <a href="/products/<%= item.slug %>">
+                                    <%= item.name %>
+                                </a>
+                            </h3>
+
+                            <div class="product-price">
+                                $<%= item.price.toFixed(2) %>
+                                <small>USD</small>
+                            </div>
+                        </div>
+
+                    </article>
+
+                <% }) %>
+
+            </div>
+
+        </section>
+
+    <% } %>
+
+</main>
+
+<footer class="footer">
+    <a href="/" class="brand">Affiliate<span>Hub</span>.</a>
+    <p>Discover smarter. Compare better. Buy with confidence.</p>
+    <small>© <%= currentYear %> AffiliateHub. All rights reserved.</small>
+</footer>
+
+</body>
+</html>
