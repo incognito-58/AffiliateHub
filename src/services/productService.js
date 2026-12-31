@@ -1,117 +1,138 @@
-const db = require("../config/database");
+function createProductService(databasePool) {
+    function mapProduct(row) {
+        if (!row) {
+            return null;
+        }
 
-function mapProduct(row) {
-    if (!row) {
-        return null;
-    }
+        let features = row.features_json || [];
 
-    let features = [];
-
-    try {
-        features = JSON.parse(row.features_json || "[]");
+        if (typeof features === "string") {
+            try {
+                features = JSON.parse(features);
+            } catch {
+                features = [];
+            }
+        }
 
         if (!Array.isArray(features)) {
             features = [];
         }
-    } catch {
-        features = [];
+
+        return {
+            id: Number(row.id),
+            name: row.name,
+            slug: row.slug,
+            category: row.category,
+            price: Number(row.demo_price),
+            currency: row.demo_currency,
+            rating: row.rating === null ? null : Number(row.rating),
+            description: row.description,
+            image: row.image_url,
+            features
+        };
+    }
+
+    async function getCategories() {
+        const result = await databasePool.query(`
+            SELECT name
+            FROM categories
+            ORDER BY name ASC
+        `);
+
+        return result.rows.map(row => row.name);
+    }
+
+    async function getProducts(filters = {}) {
+        const conditions = ["p.is_active = TRUE"];
+        const parameters = [];
+
+        if (filters.search && filters.search.trim()) {
+            const search = `%${filters.search.trim()}%`;
+
+            parameters.push(search);
+
+            const position = parameters.length;
+
+            conditions.push(`
+                (
+                    p.name ILIKE $${position}
+                    OR c.name ILIKE $${position}
+                    OR p.description ILIKE $${position}
+                )
+            `);
+        }
+
+        if (filters.category && filters.category.trim()) {
+            parameters.push(filters.category.trim());
+
+            conditions.push(
+                `LOWER(c.name) = LOWER($${parameters.length})`
+            );
+        }
+
+        const sql = `
+            SELECT
+                p.id,
+                p.name,
+                p.slug,
+                c.name AS category,
+                p.demo_price,
+                p.demo_currency,
+                p.rating,
+                p.description,
+                p.image_url,
+                p.features_json
+            FROM products p
+            INNER JOIN categories c
+                ON c.id = p.category_id
+            WHERE ${conditions.join(" AND ")}
+            ORDER BY p.id ASC
+        `;
+
+        const result = await databasePool.query(sql, parameters);
+
+        return result.rows.map(mapProduct);
+    }
+
+    async function getProductBySlug(slug) {
+        const result = await databasePool.query(`
+            SELECT
+                p.id,
+                p.name,
+                p.slug,
+                c.name AS category,
+                p.demo_price,
+                p.demo_currency,
+                p.rating,
+                p.description,
+                p.image_url,
+                p.features_json
+            FROM products p
+            INNER JOIN categories c
+                ON c.id = p.category_id
+            WHERE p.slug = $1
+              AND p.is_active = TRUE
+            LIMIT 1
+        `, [slug]);
+
+        return mapProduct(result.rows[0]);
     }
 
     return {
-        id: row.id,
-        name: row.name,
-        slug: row.slug,
-        category: row.category,
-        price: row.demo_price,
-        currency: row.demo_currency,
-        rating: row.rating,
-        description: row.description,
-        image: row.image_url,
-        features
+        getCategories,
+        getProducts,
+        getProductBySlug
     };
 }
 
-function getCategories() {
-    const rows = db.prepare(`
-        SELECT name
-        FROM categories
-        ORDER BY name ASC
-    `).all();
-
-    return rows.map(row => row.name);
-}
-
-function getProducts(filters = {}) {
-    const conditions = ["p.is_active = 1"];
-    const parameters = [];
-
-    if (filters.search && filters.search.trim()) {
-        const search = `%${filters.search.trim()}%`;
-
-        conditions.push(`
-            (
-                p.name LIKE ?
-                OR c.name LIKE ?
-                OR p.description LIKE ?
-            )
-        `);
-
-        parameters.push(search, search, search);
+// Load the real Neon connection only when an actual query is made.
+const lazyPool = {
+    query(...args) {
+        return require("../config/postgres").pool.query(...args);
     }
-
-    if (filters.category && filters.category.trim()) {
-        conditions.push("LOWER(c.name) = LOWER(?)");
-        parameters.push(filters.category.trim());
-    }
-
-    const sql = `
-        SELECT
-            p.id,
-            p.name,
-            p.slug,
-            c.name AS category,
-            p.demo_price,
-            p.demo_currency,
-            p.rating,
-            p.description,
-            p.image_url,
-            p.features_json
-        FROM products p
-        INNER JOIN categories c ON c.id = p.category_id
-        WHERE ${conditions.join(" AND ")}
-        ORDER BY p.id ASC
-    `;
-
-    const rows = db.prepare(sql).all(...parameters);
-
-    return rows.map(mapProduct);
-}
-
-function getProductBySlug(slug) {
-    const row = db.prepare(`
-        SELECT
-            p.id,
-            p.name,
-            p.slug,
-            c.name AS category,
-            p.demo_price,
-            p.demo_currency,
-            p.rating,
-            p.description,
-            p.image_url,
-            p.features_json
-        FROM products p
-        INNER JOIN categories c ON c.id = p.category_id
-        WHERE p.slug = ?
-          AND p.is_active = 1
-        LIMIT 1
-    `).get(slug);
-
-    return mapProduct(row);
-}
+};
 
 module.exports = {
-    getProducts,
-    getCategories,
-    getProductBySlug
+    ...createProductService(lazyPool),
+    createProductService
 };

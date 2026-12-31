@@ -1,6 +1,6 @@
 const productService = require("../services/productService");
 
-function showProducts(req, res) {
+async function showProducts(req, res) {
     const search = typeof req.query.search === "string"
         ? req.query.search.trim()
         : "";
@@ -9,23 +9,28 @@ function showProducts(req, res) {
         ? req.query.category.trim()
         : "";
 
-    const products = productService.getProducts({
-        search,
-        category
-    });
+    const [products, categories] = await Promise.all([
+        productService.getProducts({
+            search,
+            category
+        }),
+        productService.getCategories()
+    ]);
 
     res.render("products/index", {
         pageTitle: "Explore Products | AffiliateHub",
         products,
-        categories: productService.getCategories(),
+        categories,
         search,
         selectedCategory: category,
         currentYear: new Date().getFullYear()
     });
 }
 
-function showProductDetails(req, res) {
-    const product = productService.getProductBySlug(req.params.slug);
+async function showProductDetails(req, res) {
+    const product = await productService.getProductBySlug(
+        req.params.slug
+    );
 
     if (!product) {
         return res.status(404).render("404", {
@@ -33,8 +38,11 @@ function showProductDetails(req, res) {
         });
     }
 
-    const relatedProducts = productService
-        .getProducts({ category: product.category })
+    const relatedProducts = (
+        await productService.getProducts({
+            category: product.category
+        })
+    )
         .filter(item => item.slug !== product.slug)
         .slice(0, 3);
 

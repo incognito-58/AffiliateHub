@@ -1,78 +1,95 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 
-const db = require("../src/config/database");
+const { createTestDatabase } = require("./helpers/testDatabase");
 
-test("SQLite database connection works", () => {
-    const result = db.prepare("SELECT 1 AS value").get();
+let db;
+let pool;
 
-    assert.equal(result.value, 1);
+test.before(async () => {
+    const database = await createTestDatabase();
+
+    db = database.db;
+    pool = database.pool;
+});
+
+test.after(async () => {
+    if (pool) {
+        await pool.end();
+    }
+});
+
+test("PostgreSQL-compatible database connection works", async () => {
+    const result = await pool.query("SELECT 1 AS value");
+
+    assert.equal(Number(result.rows[0].value), 1);
 });
 
 test("Required database tables exist", () => {
-    const tables = db.prepare(`
-        SELECT name
-        FROM sqlite_master
-        WHERE type = 'table'
-    `).all().map(row => row.name);
-
     for (const table of [
         "categories",
         "products",
         "merchants",
         "merchant_offers"
     ]) {
-        assert.ok(
-            tables.includes(table),
+        assert.doesNotThrow(
+            () => db.public.getTable(table),
             `Missing database table: ${table}`
         );
     }
 });
 
-test("All eight demonstration products are stored", () => {
-    const result = db.prepare(`
+test("All eight demonstration products are stored", async () => {
+    const result = await pool.query(`
         SELECT COUNT(*) AS total
         FROM products
-        WHERE is_active = 1
-    `).get();
+        WHERE is_active = TRUE
+    `);
 
-    assert.equal(result.total, 8);
+    assert.equal(Number(result.rows[0].total), 8);
 });
 
-test("All four product categories are stored", () => {
-    const result = db.prepare(`
+test("All four product categories are stored", async () => {
+    const result = await pool.query(`
         SELECT COUNT(*) AS total
         FROM categories
-    `).get();
+    `);
 
-    assert.equal(result.total, 4);
+    assert.equal(Number(result.rows[0].total), 4);
 });
 
-test("Products are connected to valid categories", () => {
-    const result = db.prepare(`
+test("Products are connected to valid categories", async () => {
+    const result = await pool.query(`
         SELECT COUNT(*) AS total
         FROM products p
         INNER JOIN categories c
             ON c.id = p.category_id
-    `).get();
+    `);
 
-    assert.equal(result.total, 8);
+    assert.equal(Number(result.rows[0].total), 8);
 });
 
-test("Demonstration products are marked correctly", () => {
-    const result = db.prepare(`
+test("Demonstration products are marked correctly", async () => {
+    const result = await pool.query(`
         SELECT COUNT(*) AS total
         FROM products
-        WHERE is_demo = 1
-    `).get();
+        WHERE is_demo = TRUE
+    `);
 
-    assert.equal(result.total, 8);
+    assert.equal(Number(result.rows[0].total), 8);
 });
 
-test("SQLite foreign-key protection is enabled", () => {
-    const result = db.prepare(
-        "PRAGMA foreign_keys"
-    ).get();
-
-    assert.equal(result.foreign_keys, 1);
+test("Foreign-key protection prevents invalid product categories", async () => {
+    await assert.rejects(
+        pool.query(`
+            INSERT INTO products (
+                category_id,
+                name,
+                slug,
+                description,
+                demo_price
+            )
+            VALUES (99999, 'Invalid Product', 'invalid-product', 'Test', 10)
+        `)
+    );
 });
